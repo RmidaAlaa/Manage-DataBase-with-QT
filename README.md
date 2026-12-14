@@ -1,36 +1,60 @@
-# User Database Manager (Qt)
+# User Database Manager (Qt + SQLite)
 
-A Qt desktop application to manage user accounts stored in a local SQLite database. I built it to practice Qt Widgets and the Qt SQL module.
+> A Qt Widgets practice project for managing a `login` table (username, password) in SQLite through Qt SQL: a `DbManager` class with create, add, check, delete and delete-all queries, plus insert and delete dialogs.
 
-## Features
+> **Status: incomplete.** `appDb.pro` and several sources include `mainwindow.h` and call `MainWindow::InsertData()` / `MainWindow::DeleteUser()`, but `mainwindow.cpp` and `mainwindow.h` are not in the repository, so the project does not build as committed. `mainwindow.ui` (the layout) is here.
 
-- Create the `login` table automatically
-- Add users with a username and password
-- Check if a user already exists
-- Delete a single user or all users
-- Insert data through dedicated forms
-- Display records in a table view
+## What the code contains
 
-## Tech Stack
+- **`DbManager`** (`dbmanager.cpp/.h`) – opens a SQLite file with the `QSQLITE` driver and runs prepared queries:
+  - `createTable()` – `CREATE TABLE login(id INTEGER PRIMARY KEY, username TEXT, password TEXT)`
+  - `addUser(username, password)` – `INSERT` with bound values, rejects an empty username
+  - `userExists(name)` – `SELECT` by username
+  - `removeUsername(username)` – `DELETE` one user if it exists
+  - `removeAllUsers()` – `DELETE FROM login`
+- **Main window layout** (`mainwindow.ui`) – a `QTableView` and Insert, Update, Delete and Delete All buttons.
+- **Insert dialog** (`inserdata.*`) – reads a username and a password and calls `MainWindow::InsertData()`.
+- **Delete dialog** (`deleteuser.*`) – asks for confirmation in a `QMessageBox`, then calls `MainWindow::DeleteUser()`.
+- **Drafts not in the build** – `adduser.*` (button handler is empty), `tableview.*` (a `QStandardItemModel` demo), `form.*` (empty form).
 
-- C++
-- Qt 5 (Widgets, SQL)
-- SQLite (`QSQLITE` driver)
+Passwords are stored in plain text; this is a Qt SQL exercise, not an authentication system.
 
-## Project Structure
+## Architecture
 
+```mermaid
+flowchart TB
+    MW["MainWindow (mainwindow.ui)<br/>QTableView · Insert · Update · Delete · Delete All<br/>⚠ mainwindow.cpp/.h missing"]
+    INS["inserData dialog<br/>username + password"]
+    DEL["deleteuser dialog<br/>username + confirm"]
+    DBM["DbManager<br/>QSqlDatabase (QSQLITE)"]
+    DB[("SQLite file<br/>table login")]
+
+    MW --> INS
+    MW --> DEL
+    INS -- "InsertData(name, pass)" --> MW
+    DEL -- "DeleteUser(name)" --> MW
+    MW --> DBM
+    DBM -- "prepared QSqlQuery" --> DB
 ```
-├── main.cpp                 # Entry point
-├── dbmanager.cpp/.h         # Database connection and queries
-├── form.cpp/.h/.ui          # Main form
-├── adduser.cpp/.h/.ui       # Add user dialog
-├── deleteuser.cpp/.h/.ui    # Delete user dialog
-├── inserdata.cpp/.h/.ui     # Data insertion dialog
-├── tableview.cpp/.h         # Table view of records
-└── appDb.pro                # qmake project file
+
+### Delete flow
+
+```mermaid
+sequenceDiagram
+    actor U as User
+    participant D as deleteuser dialog
+    participant M as MainWindow
+    participant DB as DbManager
+    U->>D: type username, click button
+    D->>U: confirmation box (OK / Cancel)
+    U->>D: OK
+    D->>M: DeleteUser(name)
+    M->>DB: removeUsername(name)
+    DB->>DB: userExists(name)?
+    DB-->>M: true / false
 ```
 
-## Database Schema
+## Database schema
 
 ```sql
 CREATE TABLE login (
@@ -40,19 +64,32 @@ CREATE TABLE login (
 );
 ```
 
-## Getting Started
+## Tech stack
 
-### Requirements
-- Qt 5.12 or newer with the SQL module
-- Qt Creator
+- C++11, Qt 5 Widgets
+- Qt SQL with the SQLite driver (`QSQLITE`)
+- qmake (`appDb.pro`), Qt Creator
 
-### Build and Run
-1. Clone the repository:
-   ```bash
-   git clone https://github.com/RmidaAlaa/Manage-DataBase-with-QT.git
-   ```
-2. Open `appDb.pro` in Qt Creator.
-3. Select a kit, then build and run (Ctrl+R).
+## Build and run
+
+Once `mainwindow.cpp` and `mainwindow.h` are added back:
+
+1. Install Qt 5.12 or newer with the Qt SQL module.
+2. Open `appDb.pro` in Qt Creator, choose a kit, then build and run (Ctrl+R).
+
+## Project structure
+
+```
+├── main.cpp                   # Creates and shows MainWindow
+├── mainwindow.ui              # Main window layout (sources missing)
+├── dbmanager.cpp/.h           # SQLite connection and queries
+├── inserdata.cpp/.h/.ui       # Insert dialog
+├── deleteuser.cpp/.h/.ui      # Delete dialog with confirmation
+├── adduser.cpp/.h/.ui         # Draft, not in appDb.pro
+├── tableview.cpp/.h           # Draft, not in appDb.pro
+├── form.cpp/.h/.ui            # Draft, not in appDb.pro
+└── appDb.pro                  # qmake project
+```
 
 ## Author
 
