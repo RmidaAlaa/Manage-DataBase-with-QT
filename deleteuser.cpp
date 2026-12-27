@@ -1,3 +1,4 @@
+// Author: Ala Rmida
 #include "deleteuser.h"
 #include "ui_deleteuser.h"
 #include "QMessageBox"

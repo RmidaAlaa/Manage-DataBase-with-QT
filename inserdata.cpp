@@ -1,3 +1,4 @@
+// Author: Ala Rmida
 #include "inserdata.h"
 #include "ui_inserdata.h"
 #include "mainwindow.h"

@@ -1,3 +1,4 @@
+# Author: Ala Rmida
 #-------------------------------------------------
 #
 # Project created by QtCreator 2020-03-24T20:31:42

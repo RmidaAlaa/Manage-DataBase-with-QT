@@ -1,3 +1,4 @@
+// Author: Ala Rmida
 #ifndef DELETEUSER_H
 #define DELETEUSER_H
 

@@ -1,3 +1,4 @@
+// Author: Ala Rmida
 #include "tableview.h"
 #include "tableview.h"
 #include "ui_tableview.h"

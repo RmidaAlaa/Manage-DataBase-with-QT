@@ -1,3 +1,4 @@
+// Author: Ala Rmida
 #ifndef DBMANAGER_H
 #define DBMANAGER_H
 

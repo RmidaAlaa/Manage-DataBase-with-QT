@@ -1,3 +1,4 @@
+// Author: Ala Rmida
 #include "mainwindow.h"
 #include <QApplication>
 
